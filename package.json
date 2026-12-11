@@ -1,0 +1,23 @@
+{
+  "name": "crane-twin-mvp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev:emulator": "vite --config emulator/frontend/vite.config.ts --host 127.0.0.1",
+    "dev:monitor": "vite --config monitor/frontend/vite.config.ts --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build --config emulator/frontend/vite.config.ts && vite build --config monitor/frontend/vite.config.ts"
+  },
+  "dependencies": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/react": "19.0.3",
+    "@types/react-dom": "19.0.2",
+    "typescript": "5.7.2",
+    "vite": "6.4.6"
+  }
+}

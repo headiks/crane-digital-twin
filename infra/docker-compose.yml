@@ -1,0 +1,122 @@
+name: crane-twin-mvp
+services:
+  mqtt:
+    build: { context: .., dockerfile: infra/mqtt.Dockerfile }
+    environment:
+      EMULATOR_MQTT_PASSWORD: ${EMULATOR_MQTT_PASSWORD:-emulator-local-demo}
+      MONITOR_MQTT_PASSWORD: ${MONITOR_MQTT_PASSWORD:-monitor-local-demo}
+    ports: ["127.0.0.1:1883:1883"]
+    volumes: ["mqtt-data:/mosquitto/data"]
+    networks: [emulator, monitor]
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "test -s /mosquitto/data/mosquitto.pid && kill -0 $$(cat /mosquitto/data/mosquitto.pid)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cranes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cranes-local-demo}
+      POSTGRES_DB: cranes
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [monitor]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cranes -d cranes"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  emulator-backend:
+    build:
+      {
+        context: ..,
+        dockerfile: infra/backend.Dockerfile,
+        args: { APP: emulator },
+      }
+    command:
+      [
+        "uvicorn",
+        "emulator.backend.app:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+      ]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PASSWORD: ${EMULATOR_MQTT_PASSWORD:-emulator-local-demo}
+    ports: ["127.0.0.1:8001:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3))['mqtt']"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+    depends_on: { mqtt: { condition: service_healthy } }
+    networks: [emulator]
+    restart: unless-stopped
+  emulator-frontend:
+    build:
+      {
+        context: ..,
+        dockerfile: infra/frontend.Dockerfile,
+        args: { APP: emulator },
+      }
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [emulator-backend]
+    networks: [emulator]
+    restart: unless-stopped
+  monitor-backend:
+    build:
+      {
+        context: ..,
+        dockerfile: infra/backend.Dockerfile,
+        args: { APP: monitor },
+      }
+    command:
+      [
+        "uvicorn",
+        "monitor.backend.app:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+      ]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PASSWORD: ${MONITOR_MQTT_PASSWORD:-monitor-local-demo}
+      DATABASE_URL: postgresql://cranes:${POSTGRES_PASSWORD:-cranes-local-demo}@postgres:5432/cranes
+      RETENTION_DAYS: ${RETENTION_DAYS:-7}
+    ports: ["127.0.0.1:8002:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; h=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)); assert h['postgres'] and h['mqtt']"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+    depends_on:
+      mqtt: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    networks: [monitor]
+    restart: unless-stopped
+  monitor-frontend:
+    build:
+      {
+        context: ..,
+        dockerfile: infra/frontend.Dockerfile,
+        args: { APP: monitor },
+      }
+    ports: ["127.0.0.1:5174:80"]
+    depends_on: [monitor-backend]
+    networks: [monitor]
+    restart: unless-stopped
+volumes:
+  postgres-data:
+  mqtt-data:
+networks:
+  emulator:
+  monitor:

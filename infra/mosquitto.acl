@@ -1,0 +1,8 @@
+user emulator
+topic write factory/cranes/CRANE_01/position
+topic write factory/cranes/CRANE_01/load
+topic write factory/cranes/CRANE_02/position
+topic write factory/cranes/CRANE_02/load
+
+user monitor
+topic read factory/cranes/+/+

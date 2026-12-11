@@ -1,0 +1,48 @@
+{
+  "name": "Цех № 1",
+  "width_m": 24,
+  "length_m": 80,
+  "warehouse_end_m": 20,
+  "min_bridge_distance_m": 5,
+  "tick_s": 0.05,
+  "max_speed_x_m_s": 2,
+  "max_speed_y_m_s": 3,
+  "acceleration_m_s2": 2,
+  "braking_m_s2": 3,
+  "pickup_radius_m": 1.5,
+  "stale_timeout_s": 1.5,
+  "max_skew_s": 0.5,
+  "sensor_hz": 5,
+  "cranes": [
+    { "id": "CRANE_01", "x_m": 8, "y_m": 29, "color": "#16766e" },
+    { "id": "CRANE_02", "x_m": 16, "y_m": 57, "color": "#cc6528" }
+  ],
+  "loads": [
+    {
+      "id": "LOAD_A",
+      "name": "Стальной пакет",
+      "mass_kg": 500,
+      "x_m": 8,
+      "y_m": 29
+    },
+    {
+      "id": "LOAD_B",
+      "name": "Заготовки",
+      "mass_kg": 1000,
+      "x_m": 16,
+      "y_m": 57
+    },
+    { "id": "LOAD_C", "name": "Прокат", "mass_kg": 3000, "x_m": 6, "y_m": 10 },
+    {
+      "id": "LOAD_D",
+      "name": "Оснастка",
+      "mass_kg": 8000,
+      "x_m": 18,
+      "y_m": 10
+    }
+  ],
+  "areas": [
+    { "name": "Обработка", "x_m": 3, "y_m": 37, "width_m": 6, "length_m": 10 },
+    { "name": "Сборка", "x_m": 15, "y_m": 65, "width_m": 6, "length_m": 10 }
+  ]
+}

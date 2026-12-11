@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "crane_id",
+    "device_id",
+    "sequence",
+    "measured_at",
+    "source",
+    "measurements",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "crane_id": { "enum": ["CRANE_01", "CRANE_02"] },
+    "device_id": {
+      "enum": ["POSITION_01", "POSITION_02", "LOAD_01", "LOAD_02"]
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "measured_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "source": { "enum": ["emulator", "sensor"] },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": { "status": { "enum": ["valid", "invalid"] } }
+    },
+    "measurements": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x_m", "y_m"],
+          "properties": {
+            "x_m": { "type": "number" },
+            "y_m": { "type": "number" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mass_kg", "load_attached", "load_id"],
+          "properties": {
+            "mass_kg": { "type": "number", "minimum": 0, "maximum": 8000 },
+            "load_attached": { "type": "boolean" },
+            "load_id": { "type": ["string", "null"], "pattern": "^LOAD_[A-Z0-9]+$" }
+          }
+        }
+      ]
+    }
+  }
+}
